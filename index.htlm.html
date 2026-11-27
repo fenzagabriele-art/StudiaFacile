@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudiaFacile – aiuto compiti gratis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#F2F5FB;--sf:#fff;--ink:#14213D;--mute:#5B6785;--acc:#2F5BFF;--onacc:#fff;--hi:#FFD84D;--line:#D9E0EF;--ok:#1B8A5A;--bad:#C93C3C;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1426;--sf:#182038;--ink:#EEF1FA;--mute:#9AA6C6;--acc:#7C97FF;--onacc:#0F1426;--line:#2B3556;--ok:#4CC38A;--bad:#FF7B7B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1426;--sf:#182038;--ink:#EEF1FA;--mute:#9AA6C6;--acc:#7C97FF;--onacc:#0F1426;--line:#2B3556;--ok:#4CC38A;--bad:#FF7B7B;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.1;font-weight:800;margin:8px 0 6px;letter-spacing:-.02em}
+h1 mark{background:var(--hi);color:#14213D;padding:0 .18em;border-radius:4px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:56ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+nav button{flex:0 0 auto;font:inherit;font-weight:600;padding:9px 14px;border:1.5px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+section{background:var(--sf);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+section[hidden]{display:none}
+label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:130px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{margin-top:16px;font:inherit;font-weight:600;background:var(--acc);color:var(--onacc);border:0;border-radius:10px;padding:11px 20px;cursor:pointer}
+.go:disabled{opacity:.55;cursor:wait}
+.out{white-space:pre-wrap;margin-top:16px;line-height:1.7}
+.note{font-size:.86rem;color:var(--mute);margin:18px 0 0}
+.err{color:var(--bad);font-weight:600;margin-top:14px}
+.q{margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line)}
+.q p{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:6px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--sf))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--sf))}
+.why{font-size:.92rem;color:var(--mute);margin:8px 0 0}
+.score{font-weight:800;font-size:1.2rem;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}
+.card{min-height:110px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.card[data-b="1"]{background:var(--hi);border-color:var(--hi);color:#14213D}
+.warn{background:color-mix(in srgb,var(--hi) 25%,var(--sf));border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.92rem}
+@media(prefers-reduced-motion:no-preference){.go,.opt,.card{transition:background .15s,border-color .15s}}
+</style></head>
+<body><main>
+<h1>Studia<mark>Facile</mark></h1>
+<p class="sub">Aiuto compiti gratuito per ogni materia: spiegazioni passo per passo, quiz, flashcard e riassunti.</p>
+<div id="warn" class="warn" hidden>Le funzioni con intelligenza artificiale non sono disponibili in questa schermata. Apri la pagina dal link e consenti l’accesso quando richiesto.</div>
+<nav role="tablist" aria-label="Strumenti">
+<button role="tab" aria-selected="true" data-t="solve">Spiega un esercizio</button>
+<button role="tab" aria-selected="false" data-t="quiz">Quiz</button>
+<button role="tab" aria-selected="false" data-t="flash">Flashcard</button>
+<button role="tab" aria-selected="false" data-t="sum">Riassunto</button>
+</nav>
+
+<section id="solve">
+<div class="row"><div><label for="s-mat">Materia</label><input id="s-mat" list="mats" placeholder="Es. Matematica"></div>
+<div><label for="s-lvl">Livello</label><select class="lvl"><option>Scuola media</option><option selected>Scuola superiore</option><option>Università</option></select></div></div>
+<label for="s-txt">Scrivi l’esercizio o la domanda</label>
+<textarea id="s-txt" placeholder="Es. Risolvi: 2x + 5 = 17"></textarea>
+<label for="s-img">Oppure aggiungi una foto dell’esercizio</label><input id="s-img" type="file" accept="image/*">
+<button class="go" id="s-go">Spiegami i passaggi</button>
+<div class="out" id="s-out" aria-live="polite"></div>
+<p class="note">L’intelligenza artificiale può sbagliare, soprattutto nei calcoli lunghi e nelle date. Controlla sempre il risultato con il libro o con l’insegnante.</p>
+</section>
+
+<section id="quiz" hidden>
+<div class="row"><div><label for="q-top">Argomento</label><input id="q-top" list="mats" placeholder="Es. La Rivoluzione francese"></div>
+<div><label for="q-lvl">Livello</label><select class="lvl" id="q-lvl"><option>Scuola media</option><option selected>Scuola superiore</option><option>Università</option></select></div></div>
+<button class="go" id="q-go">Crea quiz di 5 domande</button>
+<div id="q-out" aria-live="polite"></div>
+</section>
+
+<section id="flash" hidden>
+<div class="row"><div><label for="f-top">Argomento</label><input id="f-top" list="mats" placeholder="Es. Verbi irregolari inglesi"></div>
+<div><label for="f-lvl">Livello</label><select class="lvl" id="f-lvl"><option>Scuola media</option><option selected>Scuola superiore</option><option>Università</option></select></div></div>
+<button class="go" id="f-go">Crea 8 flashcard</button>
+<div id="f-out" class="cards" aria-live="polite"></div>
+</section>
+
+<section id="sum" hidden>
+<label for="m-txt">Incolla il testo da riassumere</label>
+<textarea id="m-txt" placeholder="Incolla qui il capitolo o gli appunti"></textarea>
+<label for="m-img">Oppure aggiungi una foto della pagina</label><input id="m-img" type="file" accept="image/*">
+<button class="go" id="m-go">Riassumi</button>
+<div class="out" id="m-out" aria-live="polite"></div>
+</section>
+
+<datalist id="mats"><option>Matematica</option><option>Italiano</option><option>Storia</option><option>Geografia</option><option>Inglese</option><option>Fisica</option><option>Chimica</option><option>Biologia</option><option>Latino</option><option>Filosofia</option></datalist>
+</main>
+<script>
+var SYS="Sei un tutor paziente per studenti italiani. Rispondi sempre in italiano. Ragiona con calma, controlla il risultato prima di rispondere e, se non sei sicuro, dillo apertamente. Non usare LaTeX né markdown: scrivi le formule in testo semplice (es. x^2, 3/4). ";
+var sample=null,$=function(i){return document.getElementById(i)};
+try{window.claude&&claude.use("sample").then(function(s){sample=s;if(!s)$("warn").hidden=false}).catch(function(){$("warn").hidden=false})}catch(e){$("warn").hidden=false}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+["solve","quiz","flash","sum"].forEach(function(t){$(t).hidden=t!==b.dataset.t})}});
+function lvl(el){return el.closest("section").querySelector(".lvl").value}
+function fail(box,e){var m="Qualcosa è andato storto. Riprova tra poco.";
+if(e&&e.code==="not_granted")m="Hai negato l’accesso all’intelligenza artificiale. Ricarica la pagina e consenti l’accesso.";
+else if(e&&e.code==="rate_limited")m="Troppe richieste in poco tempo. Aspetta un minuto e riprova.";
+var d=document.createElement("div");d.className="err";d.textContent=m;box.replaceChildren(d)}
+async function run(btn,box,fn){
+if(!sample){$("warn").hidden=false;return}
+btn.disabled=true;try{await fn()}catch(e){fail(box,e)}btn.disabled=false}
+function shrink(f){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error("img"))},"image/jpeg",.85)};im.onerror=function(){rej(new Error("img"))};im.src=u})}
+async function stream(box,prompt,file){var o={cache:false,onText:function(r){box.textContent=r.text}};
+if(file){var l=await sample.limits();if(!l.images){box.textContent="La lettura delle foto non è disponibile al momento: scrivi il testo a mano.";return}o.images=[await shrink(file)]}
+box.textContent="Sto pensando…";return sample(SYS+prompt,o)}
+
+$("s-go").onclick=function(){var t=$("s-txt").value.trim();var ph=$("s-img").files[0];if(!t&&!ph){$("s-out").textContent="Scrivi l’esercizio o aggiungi una foto.";return}
+run($("s-go"),$("s-out"),function(){return stream($("s-out"),"Livello: "+lvl($("s-go"))+". Materia: "+($("s-mat").value||"non indicata")+". Spiega passo per passo come risolvere questo esercizio, in modo chiaro per uno studente. Alla fine scrivi una riga che inizia con Verifica: in cui mostri come controllare la risposta.\n\nSe è allegata una foto, trascrivi prima ciò che leggi e poi risolvi; se è illeggibile, dillo.\n\nEsercizio:\n"+(t||"(leggi l’esercizio dalla foto)"),ph)})};
+
+$("m-go").onclick=function(){var t=$("m-txt").value.trim();var mh=$("m-img").files[0];if(!t&&!mh){$("m-out").textContent="Incolla un testo o aggiungi una foto.";return}
+run($("m-go"),$("m-out"),function(){return stream($("m-out"),"Riassumi il testo seguente in 6 punti brevi e poi elenca 5 parole chiave con una definizione di una riga ciascuna. Usa solo ciò che c’è nel testo, senza inventare.\n\nTesto:\n"+(t||"(leggi il testo dalla foto)"),mh)})};
+
+$("q-go").onclick=function(){var t=$("q-top").value.trim(),box=$("q-out");if(!t){box.textContent="Scrivi un argomento.";return}
+run($("q-go"),box,async function(){box.textContent="Sto preparando il quiz…";
+var qs=await sample.json(SYS+"Crea 5 domande a risposta multipla su: "+t+". Livello: "+lvl($("q-go"))+". Una sola risposta giusta, tre sbagliate plausibili. Usa solo fatti di cui sei sicuro. Rispondi solo con JSON: [{\"q\":\"domanda\",\"o\":[\"A\",\"B\",\"C\",\"D\"],\"a\":0,\"spiega\":\"perché è giusta\"}] dove a è l’indice (0-3) della risposta giusta.",{cache:false});
+box.replaceChildren();var score=0,done=0,tot=qs.length;
+var sc=document.createElement("div");sc.className="score";
+qs.forEach(function(q){var w=document.createElement("div");w.className="q";var p=document.createElement("p");p.textContent=q.q;w.appendChild(p);
+var why=document.createElement("p");why.className="why";why.hidden=true;why.textContent=q.spiega;var bs=[];
+q.o.forEach(function(o,i){var b=document.createElement("button");b.className="opt";b.textContent=o;bs.push(b);
+b.onclick=function(){if(w.dataset.d)return;w.dataset.d=1;done++;
+if(i===q.a){score++;b.classList.add("ok")}else{b.classList.add("no");bs[q.a].classList.add("ok")}
+why.hidden=false;if(done===tot)sc.textContent="Punteggio: "+score+" su "+tot};w.appendChild(b)});
+w.appendChild(why);box.appendChild(w)});box.appendChild(sc)})};
+
+$("f-go").onclick=function(){var t=$("f-top").value.trim(),box=$("f-out");if(!t){box.textContent="Scrivi un argomento.";return}
+run($("f-go"),box,async function(){box.textContent="Sto preparando le flashcard…";
+var cs=await sample.json(SYS+"Crea 8 flashcard di studio su: "+t+". Livello: "+lvl($("f-go"))+". Usa solo fatti di cui sei sicuro. Rispondi solo con JSON: [{\"f\":\"domanda o termine\",\"r\":\"risposta breve\"}]",{cache:false});
+box.replaceChildren();cs.forEach(function(c){var b=document.createElement("button");b.className="card";b.textContent=c.f;b.dataset.b=0;
+b.onclick=function(){var on=b.dataset.b==="1";b.dataset.b=on?0:1;b.textContent=on?c.f:c.r};box.appendChild(b)})})};
+</script></body></html>
